@@ -1,35 +1,27 @@
-const CACHE_NAME = "matrix-app-v1";
-
-const APP_SHELL = [
-  "/",
-];
+const CACHE_NAME = "matrix-v1";
 
 self.addEventListener("install", (event) => {
-  event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => {
-      return cache.addAll(APP_SHELL);
-    })
-  );
-
   self.skipWaiting();
 });
 
 self.addEventListener("activate", (event) => {
-  event.waitUntil(
-    caches.keys().then((keys) =>
-      Promise.all(
-        keys
-          .filter((key) => key !== CACHE_NAME)
-          .map((key) => caches.delete(key))
-      )
-    )
-  );
-
-  self.clients.claim();
+  event.waitUntil(self.clients.claim());
 });
 
 self.addEventListener("fetch", (event) => {
+  // Do not interfere with Firebase or API requests
+  if (
+    event.request.method !== "GET" ||
+    event.request.url.includes("firestore.googleapis.com") ||
+    event.request.url.includes("googleapis.com") ||
+    event.request.url.includes("firebase")
+  ) {
+    return;
+  }
+
   event.respondWith(
-    fetch(event.request).catch(() => caches.match(event.request))
+    fetch(event.request).catch(() => {
+      return caches.match(event.request);
+    })
   );
 });
