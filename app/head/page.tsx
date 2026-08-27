@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { Plus } from "lucide-react";
+
 import EventsDashboardGrid from "@/components/EventsDashboardGrid";
+import InstallPWA from "@/components/InstallPWA";
 
 export default function HeadDashboardPage() {
   return (
@@ -10,6 +12,7 @@ export default function HeadDashboardPage() {
           <h1 className="text-xl font-semibold tracking-tight text-neutral-900 sm:text-2xl">
             Active Events
           </h1>
+
           <p className="mt-1 text-sm text-neutral-500">
             Create events and manage tasks for your team.
           </p>
@@ -27,6 +30,9 @@ export default function HeadDashboardPage() {
       <div className="mt-8">
         <EventsDashboardGrid linkPrefix="/head/events" />
       </div>
+
+      {/* PWA Installation Popup */}
+      <InstallPWA />
     </div>
   );
 }

@@ -1,9 +1,22 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Matrix",
+  title: "Matrix Todo",
   description: "Event and task management for Matrix student association",
+  applicationName: "Matrix Todo",
+
+  appleWebApp: {
+    capable: true,
+    title: "Matrix Todo",
+    statusBarStyle: "default",
+  },
+};
+
+export const viewport: Viewport = {
+  themeColor: "#ffffff",
+  width: "device-width",
+  initialScale: 1,
 };
 
 export default function RootLayout({
