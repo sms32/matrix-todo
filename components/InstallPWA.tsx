@@ -17,17 +17,24 @@ export default function InstallPWA() {
   const [showPopup, setShowPopup] = useState(false);
 
   useEffect(() => {
+    console.log("PWA: InstallPWA mounted");
+
     const handleBeforeInstallPrompt = (event: Event) => {
+      console.log("PWA: beforeinstallprompt FIRED");
+
       event.preventDefault();
 
       const promptEvent = event as BeforeInstallPromptEvent;
 
       setInstallPrompt(promptEvent);
+      setShowPopup(true);
+    };
 
-      // Show the popup after the dashboard has loaded
-      setTimeout(() => {
-        setShowPopup(true);
-      }, 1000);
+    const handleAppInstalled = () => {
+      console.log("PWA: App installed");
+
+      setShowPopup(false);
+      setInstallPrompt(null);
     };
 
     window.addEventListener(
@@ -35,73 +42,65 @@ export default function InstallPWA() {
       handleBeforeInstallPrompt
     );
 
-    // If the app was already installed
-    window.addEventListener("appinstalled", () => {
-      setShowPopup(false);
-      setInstallPrompt(null);
-    });
+    window.addEventListener("appinstalled", handleAppInstalled);
 
     return () => {
       window.removeEventListener(
         "beforeinstallprompt",
         handleBeforeInstallPrompt
       );
+
+      window.removeEventListener("appinstalled", handleAppInstalled);
     };
   }, []);
 
-  const handleInstall = async () => {
-    if (!installPrompt) return;
-
-    await installPrompt.prompt();
-
-    const { outcome } = await installPrompt.userChoice;
-
-    if (outcome === "accepted") {
-      setShowPopup(false);
-    }
-
-    setInstallPrompt(null);
-  };
-
-  const handleClose = () => {
-    setShowPopup(false);
-  };
+  console.log("PWA state:", {
+    installPrompt: !!installPrompt,
+    showPopup,
+  });
 
   if (!showPopup || !installPrompt) {
     return null;
   }
 
+  const handleInstall = async () => {
+    console.log("PWA: Install button clicked");
+
+    await installPrompt.prompt();
+
+    const result = await installPrompt.userChoice;
+
+    console.log("PWA install result:", result);
+
+    setInstallPrompt(null);
+    setShowPopup(false);
+  };
+
   return (
-    <div className="fixed inset-0 z-[9999] flex items-end justify-center bg-black/30 p-4 sm:items-center">
+    <div className="fixed inset-0 z-[99999] flex items-center justify-center bg-black/40 p-4">
       <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl">
-        <div className="flex items-start gap-4">
-          <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-black text-xl font-bold text-white">
-            M
-          </div>
+        <h2 className="text-xl font-semibold text-neutral-900">
+          Install Matrix
+        </h2>
 
-          <div className="flex-1">
-            <h2 className="text-lg font-semibold text-neutral-900">
-              Install Matrix
-            </h2>
-
-            <p className="mt-1 text-sm leading-5 text-neutral-500">
-              Install Matrix on your device for faster access to your
-              dashboard, events, and tasks.
-            </p>
-          </div>
-        </div>
+        <p className="mt-2 text-sm text-neutral-500">
+          Install Matrix on your device for quick access to your dashboard,
+          events and tasks.
+        </p>
 
         <div className="mt-6 flex gap-3">
           <button
-            onClick={handleClose}
-            className="flex-1 rounded-xl border border-neutral-200 px-4 py-3 text-sm font-medium text-neutral-700 transition hover:bg-neutral-50"
+            type="button"
+            onClick={() => setShowPopup(false)}
+            className="flex-1 rounded-xl border border-neutral-200 px-4 py-3 text-sm font-medium"
           >
             Maybe Later
           </button>
 
           <button
+            type="button"
             onClick={handleInstall}
-            className="flex-1 rounded-xl bg-black px-4 py-3 text-sm font-semibold text-white transition hover:bg-neutral-800"
+            className="flex-1 rounded-xl bg-neutral-900 px-4 py-3 text-sm font-semibold text-white"
           >
             Install Matrix
           </button>
