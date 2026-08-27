@@ -92,7 +92,7 @@ export default function InstallPWA() {
           <button
             type="button"
             onClick={() => setShowPopup(false)}
-            className="flex-1 rounded-xl border border-neutral-200 px-4 py-3 text-sm font-medium"
+            className="flex-1 rounded-xl border border-neutral-200 px-4 py-3 text-sm font-medium text-black"
           >
             Maybe Later
           </button>
